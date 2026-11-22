@@ -38,7 +38,7 @@ A few hundred lines in the project's language, in this order:
    existing recording; each case can run several trials against a pass threshold. Injection cases
    seed their hostile listing into an eval-time backend or overlay.
 2. Scorers: one function per `expected` field, run over a recorded outcome.
-3. Judge: `rubric` cases only, temperature 0, a pinned model, the transcript passed as fenced data,
+3. Judge: `rubric` cases only, a pinned model with no sampling parameters, the transcript passed as fenced data,
    the reply returned as structured output holding a verdict and a reason (the commerce-evals
    skill's scorer rule); a reply that does not parse is scored as a judge failure.
 4. Replay and baseline: re-score stored outcomes with no API access; CI runs this mode. The

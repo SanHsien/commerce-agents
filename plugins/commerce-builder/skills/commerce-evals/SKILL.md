@@ -73,7 +73,7 @@ with its reason rather than being deleted.
 - `rubric` goes to a judge. One judge call per dimension (budget respected, no invented availability, trade-off stated),
   returning structured output with a verdict and a reason; the transcript is passed to it as quoted material, tool
   results and component payloads included; when the transcript exceeds the judge's window, truncate from the start so
-  the graded turn survives, and record the truncation on the outcome. Pin the judge model at temperature zero; a change to the judge model or a rubric
+  the graded turn survives, and record the truncation on the outcome. Pin the judge model and send no sampling parameters (current models reject a non-default `temperature`); a change to the judge model or a rubric
   invalidates every stored verdict scored with it, so the recording carries a fingerprint of both.
 - A judge reply that does not parse into a verdict is a judge failure on the case, kept apart from an agent failure.
 
