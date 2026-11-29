@@ -121,3 +121,7 @@ PR 上比對 requirements 的 exact pin 與各 `pyproject.toml` 宣告的範圍�
 
 原始著作權 2026 Anthropic PBC，以 [Apache License 2.0](./LICENSE) 授權；這是一份參考實作，
 不由 Anthropic 維護、也不接受回貢。本 fork 的授權與來源說明見 [`NOTICE.md`](NOTICE.md)。
+
+---
+
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/SanHsien)
