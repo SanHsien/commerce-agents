@@ -66,8 +66,9 @@ API、Claude Agent SDK、Managed Agents 三條路徑上；四個垂直範例（`
   例外是維護者在**當次對話**明確同意回貢上游。`gh` 在 fork clone 的預設 repo就是上游，先
   `gh repo set-default SanHsien/commerce-agents`；`.cursor/rules/no-upstream-pr.mdc` 有機器
   可讀版本。
-- **不開分支、不開 PR**：日常修改驗證通過後直接推 `origin/main`；`upstream/main` 只 fetch、
-  不推送、不 force-push、不刪除。
+- **分支＋worktree 開發，不開 PR**（SSOT `GLOBAL_RULES.md` 第 20 條）：worktree 開在
+  `D:\AgentData\worktrees\commerce-agents\<任務名>`、小步 commit、驗證通過才 `merge --ff-only`
+  回 main 再推 `origin/main`；`upstream/main` 只 fetch、不推送、不 force-push、不刪除。
 - **Windows 開發環境**：`python -m venv .venv` 後裝 `requirements-dev.txt`。Windows 版
   CPython 沒有系統 IANA 時區資料庫，`requirements-dev.txt` 已經直接內建一行帶
   `sys_platform == "win32"` 環境標記的 `tzdata`（只在 Windows 安裝），不再需要另一份
