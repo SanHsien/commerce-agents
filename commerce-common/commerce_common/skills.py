@@ -8,7 +8,6 @@ and ``load_skill`` returns a body on demand.
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -26,26 +25,34 @@ class SkillLoadError(ValueError):
     pass
 
 
-def parse_skill_md(text: str, path: Path | None = None) -> Skill:
-    fence = re.compile(r"^---[ \t]*\r?$", re.MULTILINE)
-    opening = fence.match(text)
-    if opening is None:
-        raise SkillLoadError(f"{path or 'SKILL.md'}: missing YAML frontmatter")
-    closing = fence.search(text, opening.end())
-    if closing is None:
-        raise SkillLoadError(f"{path or 'SKILL.md'}: malformed frontmatter fences")
-    frontmatter = text[opening.end() : closing.start()]
-    body = text[closing.end() :]
+def _frontmatter_and_body(text: str, source: str) -> tuple[dict, str]:
+    """The parsed frontmatter and the text after it. Frontmatter runs from an opening
+    ``---`` line to the next line that is exactly ``---``; a ``---`` inside a value, or a
+    horizontal rule in the body, is not a fence."""
+    lines = text.splitlines(keepends=True)
+    bare = [line.rstrip() for line in lines]
+    if bare[:1] != ["---"]:
+        raise SkillLoadError(f"{source}: missing YAML frontmatter")
     try:
-        meta = yaml.safe_load(frontmatter)
-    except yaml.YAMLError as exc:
-        raise SkillLoadError(f"{path or 'SKILL.md'}: invalid YAML frontmatter") from exc
+        end = bare.index("---", 1)
+    except ValueError:
+        raise SkillLoadError(f"{source}: malformed frontmatter fences") from None
+    try:
+        meta = yaml.safe_load("".join(lines[1:end])) or {}
+    except yaml.YAMLError as error:
+        raise SkillLoadError(f"{source}: frontmatter is not valid YAML ({error})") from error
     if not isinstance(meta, dict):
-        raise SkillLoadError(f"{path or 'SKILL.md'}: frontmatter must be a mapping")
+        raise SkillLoadError(f"{source}: frontmatter is not a key: value block")
+    return meta, "".join(lines[end + 1 :])
+
+
+def parse_skill_md(text: str, path: Path | None = None) -> Skill:
+    source = str(path or "SKILL.md")
+    meta, body = _frontmatter_and_body(text, source)
     name = meta.get("name")
     description = meta.get("description")
     if not name or not description:
-        raise SkillLoadError(f"{path or 'SKILL.md'}: frontmatter needs `name` and `description`")
+        raise SkillLoadError(f"{source}: frontmatter needs `name` and `description`")
     return Skill(name=str(name), description=str(description).strip(), body=body.strip())
 
 

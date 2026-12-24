@@ -35,7 +35,7 @@ API、Claude Agent SDK、Managed Agents 三條路徑上；四個垂直範例（`
 ### 設計規則（沿用上游，不因本 fork 改變）
 
 - 一個模型負責整段對話；規則依出現頻率放進工具描述、prompt 或 skill。
-- 靜態 prompt 與 `tools[]` 每一輪的 bytes 都相同；逐次請求的資料放在斷點後的 fenced block。
+- 靜態 prompt 與 `tools[]` 每一輪的 bytes 都相同；逐次請求的資料放在使用者訊息之後、加了 fence 的 system message，歷史只追加不改寫。5.5 之前的模型走另一個迴圈（`docs/deployment.md`「Earlier models」）。
 - UI 是經伺服器驗證與填值、以 `ui` 事件串流出去的呈現層工具呼叫。
 - 第三方內容一律圈在 fence 裡；寫入操作有出處閘門與程式碼上限；`checkout` 不收費；商家端寫入
   只透過宿主核准生效。

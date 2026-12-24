@@ -9,6 +9,8 @@ Claude 上的兩個商務 agent 參考實作：一個**購物 agent**（給商�
 定義一次，同時跑在 Messages API、Claude Agent SDK 與 Managed Agents 三條路徑上；四個可執行的
 垂直領域範例（零售、旅遊、電信、娛樂）展示同一套函式庫在不同業態下的樣子。
 
+設計取捨見上游文章 [The anatomy of effective commerce agents](https://claude.com/blog/the-anatomy-of-effective-commerce-agents)。
+
 > [!NOTE]
 > 所有公司、品牌、產品與人物均為虛構，唯一的公司是 ACME。這個 repo 不會真的下單、不會真的
 > 刷卡、不會真的改動上線中的商品：`checkout` 只把購物車渲染出來交給宿主完成，商家端的每一筆

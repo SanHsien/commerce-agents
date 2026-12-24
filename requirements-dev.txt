@@ -8,8 +8,3 @@ pytest==9.2.0
 pytest-asyncio==1.5.0
 # Kept at the latest release rather than pinned behind upstream; see docs/DIVERGENCE.md.
 ruff==0.17.8
-# CPython on Windows has no system IANA time zone database, so `zoneinfo.ZoneInfo` raises
-# for every named zone there; this is the PyPI mirror of that database, installed only on
-# Windows via the environment marker. See docs/DIVERGENCE.md for why this line lives here
-# (folded into upstream's own file) rather than in a fork-only sibling requirements file.
-tzdata==2026.6; sys_platform == "win32"

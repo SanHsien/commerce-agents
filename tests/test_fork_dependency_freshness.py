@@ -53,35 +53,31 @@ def test_hold_marker_is_read_off_the_declaring_line() -> None:
 
 
 def test_every_fork_owned_requirements_file_is_checked() -> None:
-    """`requirements-dev.txt` is the only declaration file this fork checks now.
+    """`requirements-dev.txt` is the only declaration file this fork checks.
 
-    The Windows-only `tzdata` pin used to live in a fork-only sibling file so upstream's
-    `requirements-dev.txt` stayed at zero diff; that policy was retired (see
-    docs/DIVERGENCE.md), and `tzdata` was folded into `requirements-dev.txt` itself behind
-    an environment marker. `REQUIREMENT_FILES` must therefore be exactly this one file, and
-    `tzdata` must still be read out of it (with the marker stripped) so its pin does not
-    age with nothing watching it.
+    The Windows-only `tzdata` pin lived here until upstream added its own in
+    `requirements.txt` (a8cd9f4). It must stay declared exactly once: pip refuses two
+    different exact pins of one package.
     """
     assert checker.REQUIREMENT_FILES == ("requirements-dev.txt",)
     for name in checker.REQUIREMENT_FILES:
         assert (checker.REPO_ROOT / name).is_file(), f"{name} is checked but missing"
 
-    packages = checker.load_direct_dependencies()
-    by_name = {package["name"]: package for package in packages}
-    assert by_name["tzdata"]["source"] == "requirements-dev.txt"
-    # The expected minimum comes from the declaration file itself, so a routine tzdata
-    # bump does not break this test; the property is that the marker is stripped.
-    declared = next(
+    declared = [
         line
-        for line in (checker.REPO_ROOT / "requirements-dev.txt")
-        .read_text(encoding="utf-8")
-        .splitlines()
+        for name in ("requirements.txt", "requirements-dev.txt")
+        for line in (checker.REPO_ROOT / name).read_text(encoding="utf-8").splitlines()
         if line.strip().startswith("tzdata==")
+    ]
+    assert len(declared) == 1
+    assert ";" in declared[0], "tzdata is expected to keep its environment marker"
+
+
+def test_an_environment_marker_is_stripped_from_the_minimum() -> None:
+    (package,) = checker.parse_requirements(
+        'tzdata==2026.6; sys_platform == "win32"\n', "requirements-dev.txt"
     )
-    expected = declared.split(";", 1)[0].strip().removeprefix("tzdata==")
-    assert ";" in declared, "tzdata is expected to keep its environment marker in the file"
-    assert by_name["tzdata"]["minimum"] == expected
-    assert ";" not in by_name["tzdata"]["minimum"]
+    assert package["minimum"] == "2026.6"
 
 
 def test_a_requirements_include_line_is_not_expanded() -> None:

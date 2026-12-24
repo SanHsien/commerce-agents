@@ -867,3 +867,17 @@ Web 共用測試 `node --test examples/web-shared/storefront/*.test.mjs` exit 0�
 
 **順修**：`ensure_project_skills` 在技能目錄與專案位於不同磁碟機時直接拋 `ValueError`（Windows 沒有跨磁碟機的相對路徑），後備複製只接 `OSError` 所以沒生效。
 本輪在 D: 的工作區、C: 的暫存目錄跑測試時重現兩筆失敗；改為一併走複製，並補 `test_ensure_project_skills_copies_across_drives`。
+
+## 2026-12-25（續）：移植 `a8cd9f4`（#47），上面的延後判決同日改為採納
+
+以 `2182909` 為共同起點三方合併，19 個檔有衝突。多數衝突是上游用自己的寫法修了本 fork 先前從 PR 移植的同一個問題，
+這些檔整檔改用上游版，登記表因此少 17 列（56 → 39）。
+
+**採納的行為改變**：購物 agent 預設 `claude-sonnet-5-5`、商家 agent 預設 `claude-opus-5-5`；這兩個模型不強制工具呼叫、對話只追加。
+設定裡指定較早模型的部署維持原本的迴圈（`docs/deployment.md`「Earlier models」）。
+
+**保留的 fork 修正**：Fable 5 不送 `disabled`、購物車不留零數量品項、促銷不得低於地板價、跨商家隔離、UTC 日期。
+
+**移除的 fork 測試**：六支，對應行為都有上游自己的測試（或原本斷言的函式已不存在）。
+
+水位：`reviewed_through` → `fdb88e34c4e414671fc87a5df2018ebe3bf1e81d`。沒有用真實 API 金鑰跑過對話，只跑了測試套件。

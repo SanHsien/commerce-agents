@@ -1,10 +1,12 @@
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+
 from datetime import date, timedelta
 
 import pytest
 
-from shopping_agent import SearchFilters
+from merchant_agent import InventoryActionItem
+from shopping_agent import SearchFilters, Unavailable
 from travel.api.mock_travel import MockTravel
 
 
@@ -244,6 +246,30 @@ async def test_add_to_cart_books_planned_nights_for_stays(backend, session):
     backend.reset_session(session.session_id)
 
 
+async def test_a_sold_out_stay_is_refused_as_having_no_availability(backend, session):
+    found = await backend.search_products(session, "Kyoto ryokan Arashiyama")
+    assert any(p.product_id == "AL-STAY-106" and p.in_stock is False for p in found)
+
+    with pytest.raises(Unavailable) as refused:
+        await backend.add_to_cart(session, "AL-STAY-106", 1)
+    assert str(refused.value) == "AL-STAY-106 has no availability"
+    assert (await backend.get_cart(session)).items == []
+
+
+async def test_a_listing_the_supplier_pauses_stops_taking_bookings(
+    backend, merchant, session, operator_session
+):
+    assert backend.products["AL-STAY-101"].in_stock is True
+    pause = await merchant.stage_inventory_action(
+        operator_session, [InventoryActionItem(listing_id="AL-STAY-101", action="pause")]
+    )
+    await merchant.apply_change(operator_session, pause.change_id)
+
+    with pytest.raises(Unavailable, match="AL-STAY-101 has no availability"):
+        await backend.add_to_cart(session, "AL-STAY-101", 1)
+    assert (await backend.get_cart(session)).items == []
+
+
 async def test_policy_search(backend, session):
     pricing = await backend.search_policies(session, "why did the price change at checkout")
     assert any(p.policy_id == "price-revalidation" for p in pricing)
@@ -263,15 +289,3 @@ async def test_fulfillment_is_booking_confirmation(backend, session):
     trip = await backend.get_fulfillment_options(session, ["AL-FLT-201", "AL-EXP-301"])
     assert any(o.method == "delivery" and "e-ticket" in o.eta for o in trip)
     assert any(o.method == "pickup" for o in trip)  # the experience's meeting point
-
-
-async def test_a_sold_out_stay_cannot_be_added(backend, session):
-    from shopping_agent.backend import Unavailable
-
-    sold_out = next(p for p in backend.products.values() if not p.in_stock)
-    with pytest.raises(Unavailable) as raised:
-        await backend.add_to_cart(session, sold_out.product_id, 1)
-    assert sold_out.product_id in str(raised.value)
-    with pytest.raises(Unavailable):
-        await backend.add_to_cart(session, "nope-does-not-exist", 1)
-    assert (await backend.get_cart(session)).items == []
