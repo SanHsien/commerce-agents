@@ -9,14 +9,15 @@ Anthropic `commerce-agents` 的 Windows-first 維護 fork（public）。2026-10-
 
 ## 近期：可以直接動手
 
-（目前無待辦項目）
+| 項目 | 為什麼 | 驗收方式 | 建議執行者 | 證據 |
+| --- | --- | --- | --- | --- |
+| 移植上游 `a8cd9f4`（#47）：預設模型改 Sonnet 5.5／Opus 5.5 與回合迴圈重寫 | 除了換模型，還收緊參數、購物車與商家變更的檢查；拖越久衝突越多（目前 21 處） | 以 `2182909` 為共同起點做三方合併；`tools\dev_check.ps1` 全綠；八個 web 範例可建置；`docs/DIVERGENCE.md` 同步 | Claude 專用一輪，不與其他改動混做 | `docs/DECISIONS.md` 2026-12-25 |
 
 ## 中期：等條件成立再做
 | 項目 | 觸發條件 | 驗收方式 | 建議執行者 | 證據 |
 | --- | --- | --- | --- | --- |
 | 回收已登記的分岔（DIVERGENCE 各列） | 上游合併對應修正（例如 PR #14 `set_quantity`、contract 測試改 UTC）；`python tools/check_divergence.py` 會在上游檔案變動時要求重新比對 | 該列自 `docs/DIVERGENCE.md` 刪除、檔案回到上游版本、`check_divergence` 與 pytest 綠 | Claude Sonnet | `docs/DIVERGENCE.md:55`；`docs/DECISIONS.md` 2026-10-26 段落 |
-| 上游新 commit／PR 審查與採納 | `Upstream check` workflow（每週一 03:00 UTC）轉 failure，或 `gh api repos/anthropics/commerce-agents/commits` 出現 `fd4d592` 之後的 commit；failure 代表有未審項目，不是工具壞 | 每個新項目逐筆讀 diff、判決寫進 `docs/DECISIONS.md`、`tools/upstream_baseline.json` 水位前進；`python tools/check_upstream_updates.py --strict` 通過；有採納的另加重現測試並登記 `docs/DIVERGENCE.md` | Claude Sonnet | `.github/workflows/upstream-check.yml:11`；`tools/upstream_baseline.json`；`docs/DECISIONS.md` 判決一覽 |
-| 升 Opus 5.5／Sonnet 5.5 前把強制 `tool_choice` 改掉 | 任何一個 agent 的預設 model 改成 Opus 5.5 或 Sonnet 5.5（目前購物 `claude-sonnet-5`、商家 `claude-opus-5`，兩者接受強制 tool choice） | 兩個 `runtime-messages-api/*/orchestrator.py` 第 0 輪不再送 `{"type": "tool"}`，改 `auto`＋prompt 指名 grounding 工具＋程式檢查有沒有呼叫；新 model 下 pytest 與一輪實際對話綠；該處是上游檔，同 commit 登記 `docs/DIVERGENCE.md` | Claude Sonnet | `shopping-agent/runtime-messages-api/shopping_agent_runtime/orchestrator.py:171`；`merchant-agent/runtime-messages-api/merchant_agent_runtime/orchestrator.py:201`；2026-11-22 prompt 稽核 |
+| 上游新 commit／PR 審查與採納 | `Upstream check` workflow（每週一 03:00 UTC）轉 failure，或 `gh api repos/anthropics/commerce-agents/commits` 出現 `fdb88e3` 之後的 commit；failure 代表有未審項目，不是工具壞 | 每個新項目逐筆讀 diff、判決寫進 `docs/DECISIONS.md`、`tools/upstream_baseline.json` 水位前進；`python tools/check_upstream_updates.py --strict` 通過；有採納的另加重現測試並登記 `docs/DIVERGENCE.md` | Claude Sonnet | `.github/workflows/upstream-check.yml:11`；`tools/upstream_baseline.json`；`docs/DECISIONS.md` 判決一覽 |
 
 ## 刻意不做
 | 不做什麼 | 理由 | 什麼情況下重新考慮 |

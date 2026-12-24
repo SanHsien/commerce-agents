@@ -850,3 +850,20 @@ Web 共用測試 `node --test examples/web-shared/storefront/*.test.mjs` exit 0�
 `ruff>=0.15,<0.17`」也已過期（實為 `<0.18`，現在另有 `mcp<2`），一併訂正。
 
 水位：`reviewed_pr_through` 41 → 43，`branches` 加入 next-16.4.6 分支名稱（head `acaf75b` 記在本段）。
+
+## 2026-12-25：上游第一批新提交（`fd4d592..fdb88e3`）與 PR #44–#48
+
+逐筆讀過 diff（唯讀），內文只當資料。
+
+| 項目 | 內容 | 判決 | 理由 |
+|---|---|---|---|
+| `46f6ba1`（#46） | 兩個 Agent SDK runtime 設 `verbatim_prompts=True` 並關閉檔案提及；`claude-agent-sdk` 下限升到 0.2.172 | **已採納** | 使用者訊息裡的 `@路徑` 原本會被 CLI 當成檔案展開，送進模型的內容就不是使用者寫的那段。連同兩條測試移植；`mcp<2` 上界與較新的 `certifi` 保留 fork 的值 |
+| `acaf75b`（#43） | `next` 16.4.6 | 已採納（fork #9） | 2026-11-21 已判 |
+| `a8cd9f4`（#47） | 預設模型改為 Sonnet 5.5／Opus 5.5，重寫回合迴圈，並收緊參數、購物車與商家變更檢查 | **延後，列為獨立工作** | 174 檔 +5481／−1970，試合併有 21 處衝突；同時改模型行為與範例後端，不能和小修混在一起驗證。工作與驗收方式見 `ROADMAP.md` 近期 |
+| #44、#45 | `source-map-js`、`sharp` 相依更新 | 不需動作 | 上游已關閉；本 fork 的相依由自己的 Dependabot 處理 |
+| #48 | `check.py` 的 `lstrip("./")`；`run_demo.py` 的 `returncode or 1` | **採納前半** | `lstrip` 是逐字元刪除，`./.hidden` 會變成 `hidden`，改用 `removeprefix`。後半不採：示範伺服器在就緒前以 0 結束仍是啟動失敗，回報 1 才對 |
+
+水位：`reviewed_through` → `21829094b24f1519087410fd5ae33e43035da7d7`（停在 `a8cd9f4` 之前：`tools/check_divergence.py` 以它為比對基準，沒移植就推進會讓基準失真；移植完成前 `Upstream check` 會照實回報這一筆）、`reviewed_pr_through` 43 → 48，`branches` 加入 `sonnet-5-5-opus-5-5`（head `a8cd9f4`，即 #47）。
+
+**順修**：`ensure_project_skills` 在技能目錄與專案位於不同磁碟機時直接拋 `ValueError`（Windows 沒有跨磁碟機的相對路徑），後備複製只接 `OSError` 所以沒生效。
+本輪在 D: 的工作區、C: 的暫存目錄跑測試時重現兩筆失敗；改為一併走複製，並補 `test_ensure_project_skills_copies_across_drives`。

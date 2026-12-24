@@ -175,6 +175,21 @@ def test_ensure_project_skills_refreshes_a_copied_skill(tmp_path, monkeypatch):
     assert (target / "alpha" / "SKILL.md").read_text().endswith("second")
 
 
+def test_ensure_project_skills_copies_across_drives(tmp_path, monkeypatch):
+    """`os.path.relpath` raises ValueError when source and target sit on different
+    Windows drives; that has to reach the copy fallback, not the caller."""
+    source = tmp_path / "skills"
+    (source / "alpha").mkdir(parents=True)
+    (source / "alpha" / "SKILL.md").write_text("---\nname: x\ndescription: y\n---\nfirst")
+
+    def other_drive(*args, **kwargs):
+        raise ValueError("path is on mount 'D:', start on mount 'C:'")
+
+    monkeypatch.setattr("commerce_common.agent_sdk.os.path.relpath", other_drive)
+    target = ensure_project_skills(source, tmp_path / "runtime")
+    assert (target / "alpha" / "SKILL.md").read_text().endswith("first")
+
+
 def test_ensure_project_skills_replaces_a_read_only_copy(tmp_path, monkeypatch):
     """A refresh must survive the copy carrying a read-only directory.
 

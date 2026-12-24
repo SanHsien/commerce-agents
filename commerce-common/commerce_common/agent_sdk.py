@@ -97,7 +97,9 @@ def ensure_project_skills(skills_dir: Path, project_root: Path) -> Path:
             link.symlink_to(
                 os.path.relpath(skills_dir / name, target_root), target_is_directory=True
             )
-        except OSError:
+        except (OSError, ValueError):
+            # OSError: symlinks unavailable. ValueError: Windows has no relative path
+            # between two drives, so a source on another drive is copied as well.
             shutil.copytree(skills_dir / name, link)
     return target_root
 
