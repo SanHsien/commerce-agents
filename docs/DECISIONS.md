@@ -881,3 +881,9 @@ Web 共用測試 `node --test examples/web-shared/storefront/*.test.mjs` exit 0�
 **移除的 fork 測試**：六支，對應行為都有上游自己的測試（或原本斷言的函式已不存在）。
 
 水位：`reviewed_through` → `fdb88e34c4e414671fc87a5df2018ebe3bf1e81d`。沒有用真實 API 金鑰跑過對話，只跑了測試套件。
+
+## 2026-12-26：CI 只在 Windows 跑
+
+維護者只使用 Windows（2026-12-22 決定不維護 macOS 與 Linux）。`ci.yml` 的 Python 測試改在 Windows 跑；web build 與套件名稱檢查與平台無關，留在 Linux runner。
+
+**重審條件**：要在 Linux 或 macOS 上實際使用時。

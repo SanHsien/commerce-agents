@@ -83,7 +83,7 @@ API、Claude Agent SDK、Managed Agents 三條路徑上；四個垂直範例（`
 - **Windows 本機與 CI 的 canonical gate** 是 [`tools/dev_check.ps1`](tools/dev_check.ps1)：
   `ruff check` → `ruff format --check` → `pytest` → `python scripts/check.py` →
   `tools/check_links.py` → `tools/check_divergence.py` → `tools/check_pin_bounds.py`；上游既有的
-  `.github/workflows/ci.yml`（Ubuntu，兩個 Python 版本 + web build + no-pypi-fallback）維持
+  `.github/workflows/ci.yml`（Python 測試在 Windows 跑兩個版本；web build 與 no-pypi-fallback 在 Linux runner）維持
   不動的部分，見 [`docs/DIVERGENCE.md`](docs/DIVERGENCE.md) 例外（釘選的 Action SHA 已改）。
   更完整的上游驗證（含 deploy dry run 與 web build，`tools/dev_check.ps1` 未涵蓋）：
   `python scripts/verify_all.py`。
