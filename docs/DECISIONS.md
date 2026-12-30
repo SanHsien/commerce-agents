@@ -887,3 +887,9 @@ Web 共用測試 `node --test examples/web-shared/storefront/*.test.mjs` exit 0�
 維護者只使用 Windows（2026-12-22 決定不維護 macOS 與 Linux）。`ci.yml` 的 Python 測試改在 Windows 跑；web build 與套件名稱檢查與平台無關，留在 Linux runner。
 
 **重審條件**：要在 Linux 或 macOS 上實際使用時。
+
+## 2026-12-30：減少不必要的 Actions 執行
+
+維護者有其他 repo 因為推送時執行太多流程而被 GitHub 停用 Actions。本 repo 改為：只改維護紀錄的推送不跑 CI，只改文件的推送不跑 CodeQL。PR、排程與手動執行不變，所以必過檢查不受影響。維護紀錄的連結由推送前的本機檢查把關。
+
+**重審條件**：文件類修改弄壞檢查卻沒被發現時。
